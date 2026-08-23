@@ -12,6 +12,10 @@ type tokenRecord struct {
 }
 
 func newTokenRecord(t Token, secret string) *tokenRecord {
+	// 入库即落本：复制 Payload，使记录持有一份独立副本，
+	// 不再挂调用方切片。之后调用方对原缓冲做二次编码/patch
+	// 都不会污染已入库版本，Get 读出的授权体始终与入库时一致。
+	t.Payload = clone.Bytes(t.Payload)
 	return &tokenRecord{token: t, secret: secret}
 }
 
